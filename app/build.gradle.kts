@@ -53,13 +53,13 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.aemu.plus" // Modified for AEmulator Plus, 2026-10-04: single variant, no clone
+        applicationId = "app.idkemu" // IDKEmu: installs next to AEmulator Plus
         minSdk = 26
         // 28: гостевые бинарники запускаются из каталога данных приложения (W^X для targetSdk>=29)
         //noinspection ExpiredTargetSdkVersion
         targetSdk = 28
-        versionCode = 319
-        versionName = "0.0.0.3.19" // <AEmulator base>.<Plus release>
+        versionCode = 1
+        versionName = "1.0.0"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
@@ -141,7 +141,7 @@ tasks.register<Copy>("copyReleaseApks") {
     val v = android.defaultConfig.versionName
     from(layout.buildDirectory.dir("outputs/apk/release")) {
         include("*.apk")
-        rename { "AEmulator-Plus-app.aemu.plus.apk" }
+        rename { "IDKEmu-app.idkemu.apk" }
     }
     into(rootProject.layout.projectDirectory.dir("release-apks/$v"))
 }
