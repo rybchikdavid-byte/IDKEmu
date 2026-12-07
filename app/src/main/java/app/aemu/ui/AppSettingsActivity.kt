@@ -40,6 +40,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.List
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
@@ -237,6 +238,9 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit) {
 
             item {
                 Section(stringResource(R.string.as_appearance)) {
+                    Row_(Icons.Rounded.Tune, "IDK Mods", "палитра, шрифт, углы, AMOLED") {
+                        ctx.startActivity(Intent(ctx, IdkModsActivity::class.java))
+                    }
                     Toggle(stringResource(R.string.as_new_home), stringResource(R.string.as_new_home_sub), newHome) {
                         newHome = it; AppPrefs.setNewHome(ctx, it)
                     }
@@ -386,7 +390,11 @@ private fun AppSettings(onBack: () -> Unit, onRestyle: () -> Unit) {
 private fun AboutCard() {
     Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)))
+            androidx.compose.foundation.layout.Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                Text("IDK", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                    color = MaterialTheme.colorScheme.onPrimary)
+            }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 SunsetTitle(style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
