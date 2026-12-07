@@ -92,7 +92,7 @@
     <string name="as_orig_sub">Создатель эмуляторов Desire HD и One M7, из которых вырос проект</string>
     <string name="as_github">Исходный код на GitHub</string>
     <string name="as_version">Версия %1$s</string>
-    <string name="as_about">AEmulator Plus запускает старые прошивки Android на современных телефонах. Бесплатно и с открытым кодом.</string>
+    <string name="as_about">IDKEmu запускает старые прошивки Android на современных телефонах. Своя оболочка, темы и большой каталог прошивок. Бесплатно и с открытым кодом.</string>
     <string name="vs_memory_mode">Управление памятью</string>
     <string name="vs_memory_light">Лёгкое</string>
     <string name="vs_memory_medium">Среднее</string>
