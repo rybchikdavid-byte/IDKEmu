@@ -311,18 +311,6 @@ fun Library(model: LibraryModel) {
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
-        topBar = {
-            LargeFlexibleTopAppBar(
-                title = { SunsetTitle() },
-                actions = {
-                    IconButton(onClick = { ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) }) {
-                        Icon(Icons.Rounded.List, stringResource(R.string.catalog_title))
-                    }
-                    IconButton(onClick = { help = true }) { Icon(Icons.Rounded.Info, stringResource(R.string.help)) }
-                    IconButton(onClick = { ctx.startActivity(Intent(ctx, AppSettingsActivity::class.java)) }) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings)) } },
-                scrollBehavior = scroll,
-            )
-        },
         floatingActionButton = {
             if (newHome) HomeFab(expanded = addMenu, onToggle = { addMenu = it },
                 onImport = { pick.launch(arrayOf("*/*")) },
@@ -351,6 +339,15 @@ fun Library(model: LibraryModel) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item(span = full) {
+                    IdkHomeHeader(
+                        imageCount = images.size,
+                        activeCount = activeVmIds.size,
+                        onCatalog = { ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) },
+                        onMods = { ctx.startActivity(Intent(ctx, IdkModsActivity::class.java)) },
+                        onSettings = { ctx.startActivity(Intent(ctx, AppSettingsActivity::class.java)) },
+                    )
+                }
                 item(span = full) { StorageAccessCard() }
                 item(span = full) {
                     AnimatedVisibility(imp.active || imp.error != null || imp.done != null) {
@@ -441,6 +438,15 @@ fun Library(model: LibraryModel) {
                             .libraryDragGesture(controller) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
                     ) {
+                        item {
+                            IdkHomeHeader(
+                                imageCount = images.size,
+                                activeCount = activeVmIds.size,
+                                onCatalog = { ctx.startActivity(Intent(ctx, RomCatalogActivity::class.java)) },
+                                onMods = { ctx.startActivity(Intent(ctx, IdkModsActivity::class.java)) },
+                                onSettings = { ctx.startActivity(Intent(ctx, AppSettingsActivity::class.java)) },
+                            )
+                        }
                         item { StorageAccessCard() }
                         item { if (!imp.active) FirmwareFolderCard(onImport = { f -> model.import(android.net.Uri.fromFile(f)) }) }
                         item {
