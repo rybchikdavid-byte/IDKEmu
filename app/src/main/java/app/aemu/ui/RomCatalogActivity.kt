@@ -10,6 +10,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -137,31 +144,44 @@ private fun CatalogScreen(onBack: () -> Unit) {
         finally { loading = false }
     }
     Scaffold(topBar = {
-        TopAppBar(title = {
-            if (searching) TextField(
-                value = query, onValueChange = { query = it }, singleLine = true,
-                placeholder = { Text(stringResource(R.string.catalog_search_hint)) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus))
-            else Text(sub?.name ?: section?.name?.ifEmpty { stringResource(R.string.catalog_roms) }
-                ?: stringResource(R.string.catalog_title))
-        }, navigationIcon = {
-            IconButton(onClick = { if (searching) { searching = false; query = "" } else if (selectedSection >= 0) goUp() else onBack() }) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(
-                    if (searching) R.string.catalog_search_close
-                    else if (selectedSection >= 0 && selectedSub < 0) R.string.catalog_back_sections else R.string.back))
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilledIconButton(
+                    onClick = { if (searching) { searching = false; query = "" } else if (selectedSection >= 0) goUp() else onBack() },
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(
+                        if (searching) R.string.catalog_search_close
+                        else if (selectedSection >= 0 && selectedSub < 0) R.string.catalog_back_sections else R.string.back))
+                }
+                if (searching) {
+                    TextField(
+                        value = query, onValueChange = { query = it }, singleLine = true,
+                        placeholder = { Text(stringResource(R.string.catalog_search_hint)) },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+                        modifier = Modifier.weight(1f).padding(horizontal = 6.dp).focusRequester(searchFocus))
+                } else {
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                        Text("IDK // CATALOG", style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+                        Text(sub?.name ?: section?.name?.ifEmpty { stringResource(R.string.catalog_roms) }
+                            ?: "ПРОШИВКИ", style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (searching) {
+                    if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.catalog_search_clear)) }
+                } else {
+                    IconButton(onClick = { searching = true }) { Icon(Icons.Rounded.Search, stringResource(R.string.catalog_search), tint = MaterialTheme.colorScheme.primary) }
+                    if (apiBase != null) IconButton(onClick = { submitting = true }) { Icon(Icons.Rounded.Add, stringResource(R.string.submit_action)) }
+                    IconButton(onClick = { selectedSection = -1; selectedSub = -1; revision++ }, enabled = !loading) {
+                        Icon(Icons.Rounded.Refresh, stringResource(R.string.catalog_refresh))
+                    }
+                }
             }
-        }, actions = {
-            if (searching) {
-                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.catalog_search_clear)) }
-                return@TopAppBar
-            }
-            IconButton(onClick = { searching = true }) { Icon(Icons.Rounded.Search, stringResource(R.string.catalog_search)) }
-            if (apiBase != null) IconButton(onClick = { submitting = true }) { Icon(Icons.Rounded.Add, stringResource(R.string.submit_action)) }
-            IconButton(onClick = { selectedSection = -1; selectedSub = -1; revision++ }, enabled = !loading) { Icon(Icons.Rounded.Refresh, stringResource(R.string.catalog_refresh)) }
-        })
+        }
     }) { pad ->
         key(selectedSection, selectedSub) {
             LazyColumn(modifier = Modifier.fillMaxSize().padding(pad), state = rememberLazyListState(),
@@ -176,9 +196,18 @@ private fun CatalogScreen(onBack: () -> Unit) {
                 }
             } }
             catalog?.let { list ->
+                if (!searching && selectedSection < 0) item(key = "catalog-hero") {
+                    IdkCatalogHero(list.sections.sumOf { it.romCount })
+                }
                 if (!searching && selectedSection < 0 && list.motd.isNotEmpty()) item {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                        Text(list.motd, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+                    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                        .padding(14.dp)) {
+                        Text(">_", style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace,
+                            color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 10.dp))
+                        Text(list.motd, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (list.warningLines.isNotEmpty()) item {
@@ -208,19 +237,14 @@ private fun CatalogScreen(onBack: () -> Unit) {
                     }
                 } else if (section == null) list.sections.forEachIndexed { sectionIndex, entry ->
                     item(key = "section-$sectionIndex") {
-                        Card(Modifier.fillMaxWidth()) {
-                            ListItem(modifier = Modifier.clickable { selectedSection = sectionIndex },
-                                headlineContent = { Text(entry.name.ifEmpty { stringResource(R.string.catalog_roms) },
-                                    style = MaterialTheme.typography.titleMedium) },
-                                supportingContent = {
-                                    Column {
-                                        Text(if (entry.romCount == 0) stringResource(R.string.catalog_no_roms)
-                                            else pluralStringResource(R.plurals.catalog_rom_count, entry.romCount, entry.romCount))
-                                        if (entry.comment.isNotEmpty()) Text(entry.comment, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    }
-                                },
-                                trailingContent = { Icon(Icons.Rounded.ChevronRight, null) })
-                        }
+                        IdkSectionCard(
+                            index = sectionIndex,
+                            name = entry.name.ifEmpty { stringResource(R.string.catalog_roms) },
+                            countText = if (entry.romCount == 0) stringResource(R.string.catalog_no_roms)
+                                else pluralStringResource(R.plurals.catalog_rom_count, entry.romCount, entry.romCount),
+                            comment = entry.comment,
+                            onClick = { selectedSection = sectionIndex },
+                        )
                     }
                 } else if (sub != null) {
                     // inside a sub category folder: just its ROMs
@@ -245,12 +269,13 @@ private fun CatalogScreen(onBack: () -> Unit) {
                     // sub categories are folders, like the sections themselves
                     section.subsections.forEachIndexed { subIndex, entry ->
                         item(key = "sub-$subIndex") {
-                            Card(Modifier.fillMaxWidth()) {
-                                ListItem(modifier = Modifier.clickable { selectedSub = subIndex },
-                                    headlineContent = { Text(entry.name, style = MaterialTheme.typography.titleMedium) },
-                                    supportingContent = { Text(pluralStringResource(R.plurals.catalog_rom_count, entry.roms.size, entry.roms.size)) },
-                                    trailingContent = { Icon(Icons.Rounded.ChevronRight, null) })
-                            }
+                            IdkSectionCard(
+                                index = subIndex,
+                                name = entry.name,
+                                countText = pluralStringResource(R.plurals.catalog_rom_count, entry.roms.size, entry.roms.size),
+                                comment = "",
+                                onClick = { selectedSub = subIndex },
+                            )
                         }
                     }
                     // ROMs filed under no category sit directly in the section, after the folders
@@ -306,19 +331,23 @@ private fun CatalogRomCard(rom: CatalogRom, onDownload: (String) -> Unit) {
         2 -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(rom.device, style = MaterialTheme.typography.titleMedium)
-                Text(listOf("Android ${rom.android}", rom.skin).filter { it.isNotBlank() }.joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(status), color = statusColor, style = MaterialTheme.typography.labelLarge)
-                if (rom.comment.isNotEmpty()) Text(rom.comment, style = MaterialTheme.typography.bodyMedium)
-                if (rom.url == null) Text(stringResource(R.string.catalog_no_url), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            rom.url?.let { url -> RomActions(url, rom.device, onDownload) }
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+        .padding(14.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.width(3.dp).height(44.dp).clip(RoundedCornerShape(2.dp)).background(statusColor))
+        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(rom.device, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(listOf("ANDROID ${rom.android}", rom.skin.uppercase()).filter { it.isNotBlank() }.joinToString("  /  "),
+                style = MaterialTheme.typography.labelSmall, fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(status).uppercase(), color = statusColor,
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
+            if (rom.comment.isNotEmpty()) Text(rom.comment, style = MaterialTheme.typography.bodySmall)
+            if (rom.url == null) Text(stringResource(R.string.catalog_no_url), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        rom.url?.let { url -> RomActions(url, rom.device, onDownload) }
     }
 }
 
@@ -326,25 +355,28 @@ private fun CatalogRomCard(rom: CatalogRom, onDownload: (String) -> Unit) {
 @Composable
 private fun SubmittedRomCard(rom: CatalogRom, d: RomDetails, onDownload: (String) -> Unit) {
     val ctx = LocalContext.current
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(d.name, style = MaterialTheme.typography.titleMedium)
-                Text(rom.device, style = MaterialTheme.typography.bodyMedium)
-                // the version category is the folder this card is in, so it is not repeated here
-                if (d.romVersion.isNotBlank()) Text(d.romVersion, style = MaterialTheme.typography.bodyMedium)
-                val extras = listOfNotNull(d.fileSizeBytes?.let { Formatter.formatShortFileSize(ctx, it) },
-                    d.emulatorVersion?.let { stringResource(R.string.catalog_tested_on, it) })
-                if (extras.isNotEmpty()) Text(extras.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                d.notes?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                if (d.submittedBy.isNotBlank()) Text(stringResource(R.string.catalog_submitted_by, d.submittedBy),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (rom.url == null) Text(stringResource(R.string.catalog_no_url), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            rom.url?.let { url -> RomActions(url, rom.device, onDownload) }
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+        .padding(14.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.width(3.dp).height(44.dp).clip(RoundedCornerShape(2.dp))
+            .background(MaterialTheme.colorScheme.primary))
+        Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(rom.device.uppercase(), style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+            if (d.romVersion.isNotBlank()) Text(d.romVersion, style = MaterialTheme.typography.bodySmall)
+            val extras = listOfNotNull(d.fileSizeBytes?.let { Formatter.formatShortFileSize(ctx, it) },
+                d.emulatorVersion?.let { stringResource(R.string.catalog_tested_on, it) })
+            if (extras.isNotEmpty()) Text(extras.joinToString("  /  "), style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            d.notes?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (d.submittedBy.isNotBlank()) Text(stringResource(R.string.catalog_submitted_by, d.submittedBy).uppercase(),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (rom.url == null) Text(stringResource(R.string.catalog_no_url), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        rom.url?.let { url -> RomActions(url, rom.device, onDownload) }
     }
 }
 
@@ -353,12 +385,61 @@ private fun SubmittedRomCard(rom: CatalogRom, d: RomDetails, onDownload: (String
 private fun RomActions(url: String, device: String, onDownload: (String) -> Unit) {
     val ctx = LocalContext.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        IconButton(onClick = { onDownload(url) }) {
+        FilledIconButton(onClick = { onDownload(url) },
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary)) {
             Icon(Icons.Rounded.Download, stringResource(R.string.catalog_download_rom, device))
         }
         IconButton(onClick = { shareLink(ctx, url, device) }) {
             Icon(Icons.Rounded.Share, stringResource(R.string.catalog_share_rom, device))
         }
+    }
+}
+
+/** Big terminal-style banner above the section list. */
+@Composable
+private fun IdkCatalogHero(total: Int) {
+    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
+        .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+            MaterialTheme.colorScheme.surfaceContainerLow)))
+        .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), MaterialTheme.shapes.extraLarge)
+        .padding(18.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Download, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                }
+                Text("IDK//ROM DATABASE", style = MaterialTheme.typography.labelMedium,
+                    fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 10.dp))
+            }
+            Text("ПРОШИВКИ", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black)
+            Text("$total образов: HTC Sense, TouchWiz, MIUI, HyperOS, AOSP. Скачивание идёт в фоне.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A numbered section / folder row of the catalog. */
+@Composable
+private fun IdkSectionCard(index: Int, name: String, countText: String, comment: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
+        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+        .clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("%02d".format(index + 1), style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(54.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (comment.isNotEmpty()) Text(comment, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(countText.uppercase(), style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
     }
 }
 
