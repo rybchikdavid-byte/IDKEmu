@@ -60,6 +60,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
@@ -132,19 +134,32 @@ fun MachineCard(
     // expressive press: the card gives a little under the finger and springs back
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
     var menu by remember { mutableStateOf(false) }
-    ElevatedCard(
+    Card(
         onClick = onStart,
         interactionSource = press,
         shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
     ) {
         Box(
-            Modifier.padding(8.dp).fillMaxWidth().aspectRatio(0.9f).clip(RoundedCornerShape(24.dp))
+            Modifier.padding(8.dp).fillMaxWidth().aspectRatio(0.95f).clip(MaterialTheme.shapes.large)
                 .background(Brush.linearGradient(skinColors(img))),
         ) {
-            Text(img.skin, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.9f),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 14.dp, end = 48.dp))
+            // dark scrim keeps the artwork readable with every skin gradient
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent,
+                Color.Black.copy(alpha = 0.5f)))))
+            Row(Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 10.dp, end = 48.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.35f)),
+                    contentAlignment = Alignment.Center) {
+                    Text("I", color = Color.White, style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Black)
+                }
+                Text(img.skin.uppercase(), style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp))
+            }
             Box(Modifier.align(Alignment.TopEnd)) {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.menu), tint = Color.White) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -163,32 +178,51 @@ fun MachineCard(
                         onClick = { menu = false; onDelete() })
                 }
             }
-            Column(Modifier.align(Alignment.Center).padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(img.release.substringBefore(' ').take(5), style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold, color = Color.White)
-                Text("API ${img.api}", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f))
+            Column(Modifier.align(Alignment.Center).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(img.release.substringBefore(' ').take(5), style = MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.Black, color = Color.White)
+                Text("ANDROID ${img.api}", style = MaterialTheme.typography.labelSmall,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    color = Color.White.copy(alpha = 0.78f))
+                if (active) {
+                    Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.4f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF7CFF6B)))
+                        Text("ONLINE", style = MaterialTheme.typography.labelSmall,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            color = Color(0xFF7CFF6B), modifier = Modifier.padding(start = 5.dp))
+                    }
+                }
             }
             FilledIconButton(
                 onClick = onStart,
                 shapes = IconButtonDefaults.shapes(),
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = skinColors(img).last()),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(44.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(46.dp),
             ) { Icon(Icons.Rounded.PlayArrow, stringResource(if (active) R.string.open_vm else R.string.start)) }
-            // a machine that runs in the background (its tab was minimized): a green dot, the button opens it
-            if (active) Box(Modifier.align(Alignment.TopStart).padding(12.dp).size(10.dp).background(Color(0xFF4CAF50), CircleShape))
         }
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
-            Text(img.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 14.dp)) {
+            Text(img.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     img.settings.let { "${it.width}×${it.height}" },
                     Formatter.formatShortFileSize(ctx, img.sizeBytes),
-                    if (img.lastBootMs > 0) "${img.lastBootMs / 1000} s" else null,
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                    if (img.lastBootMs > 0) "${img.lastBootMs / 1000}s" else null,
+                ).joinToString("  /  "),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
             )
             if (baseName != null) Text(stringResource(R.string.container_of, baseName), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("ЗАПУСК", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.primary, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(6.dp).clip(CircleShape)
+                    .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
+            }
         }
     }
 }
