@@ -146,14 +146,30 @@ object AppPrefs {
     fun accentColor(ctx: Context): Int = sp(ctx).getInt("accent_color", 0)
     fun setAccentColor(ctx: Context, argb: Int) = sp(ctx).edit().putInt("accent_color", argb).apply()
 
-    fun dynamicColor(ctx: Context): Boolean = sp(ctx).getBoolean("dynamic", true)
+    fun dynamicColor(ctx: Context): Boolean = sp(ctx).getBoolean("dynamic", false)
     fun setDynamicColor(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("dynamic", v).apply()
+
+    /** IDKEmu look: 0 Carbon, 1 Neon, 2 Ember, 3 Glacier, 4 Mono. */
+    fun idkPreset(ctx: Context): Int = sp(ctx).getInt("idk_preset", 0).coerceIn(0, 4)
+    fun setIdkPreset(ctx: Context, v: Int) = sp(ctx).edit().putInt("idk_preset", v.coerceIn(0, 4)).apply()
+
+    /** IDKEmu typeface: 0 Sans, 1 Techno (monospace), 2 Serif, 3 Hand (cursive). */
+    fun idkFont(ctx: Context): Int = sp(ctx).getInt("idk_font", 0).coerceIn(0, 3)
+    fun setIdkFont(ctx: Context, v: Int) = sp(ctx).edit().putInt("idk_font", v.coerceIn(0, 3)).apply()
+
+    /** Corner radius in dp for the whole interface, 4..32. */
+    fun idkRadius(ctx: Context): Int = sp(ctx).getInt("idk_radius", 22).coerceIn(4, 32)
+    fun setIdkRadius(ctx: Context, v: Int) = sp(ctx).edit().putInt("idk_radius", v.coerceIn(4, 32)).apply()
+
+    /** Pure-black surfaces under the dark theme. */
+    fun idkAmoled(ctx: Context): Boolean = sp(ctx).getBoolean("idk_amoled", true)
+    fun setIdkAmoled(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("idk_amoled", v).apply()
 
     /** "Never remind again" for the Android phantom process killer warning. */
     fun phantomWarningDisabled(ctx: Context): Boolean = sp(ctx).getBoolean("phantom_warning_never", false)
     fun setPhantomWarningDisabled(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("phantom_warning_never", v).apply()
 
-    fun autoCheckUpdates(ctx: Context): Boolean = sp(ctx).getBoolean("auto_check_updates", true)
+    fun autoCheckUpdates(ctx: Context): Boolean = sp(ctx).getBoolean("auto_check_updates", false)
     fun setAutoCheckUpdates(ctx: Context, v: Boolean) = sp(ctx).edit().putBoolean("auto_check_updates", v).apply()
 
     /** Library shown as the 3D phone carousel instead of the card list. Off by default. */
