@@ -17,7 +17,7 @@ import java.util.Properties
  * The host hands its settings over in [FILE], a java.util.Properties file in the guest's /data/system.
  */
 object WifiEmu {
-    const val DEFAULT_SSID = "AEmulator-WiFi"
+    const val DEFAULT_SSID = "IDKEmu-WiFi"
     const val SSID_MAX_BYTES = 32
     const val LONG_SSID_MIN_API = 34
     private const val SSID_MAX_TEXT_UNITS = 32
@@ -224,7 +224,7 @@ object WifiEmu {
     /** dBm for [bars] of 4: Android's calculateSignalLevel maps -100..-55 dBm onto the bars, -48 is "full" (the old fixed value). */
     fun rssiFor(bars: Int): Int = when (bars.coerceIn(1, MAX_BARS)) { 1 -> -84; 2 -> -74; 3 -> -63; else -> -48 }
 
-    fun encode(p: Properties): ByteArray = ByteArrayOutputStream().also { p.store(it, "AEmulator Wi-Fi") }.toByteArray()
+    fun encode(p: Properties): ByteArray = ByteArrayOutputStream().also { p.store(it, "IDKEmu Wi-Fi") }.toByteArray()
 
     /** Writes (or, when emulation is off or impossible, removes) the settings file of the guest in [root]. */
     fun write(root: File, s: VmSettings, active: Boolean, api: Int = 0) {

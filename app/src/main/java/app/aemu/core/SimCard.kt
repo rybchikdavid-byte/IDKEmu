@@ -26,7 +26,7 @@ data class SimCard(
         .put("mnc", mnc).put("number", number).put("iccid", iccid)
 
     companion object {
-        const val DEFAULT_OPERATOR = "AEmulator"
+        const val DEFAULT_OPERATOR = "IDKEmu"
         const val OPERATOR_MAX = 16          // EF_SPN holds 16 characters
 
         fun fromJson(o: JSONObject?): SimCard = if (o == null) SimCard() else SimCard(

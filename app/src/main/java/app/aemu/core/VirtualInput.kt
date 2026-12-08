@@ -134,7 +134,7 @@ object XperiaPlayPad {
 
     /** Lines for the emulated key layout (dhd-touch.kl): the scan codes the keys above need and the stock layout does not give a label. */
     fun keyLayout(): String = buildString {
-        append("# AEmulator: Xperia Play gamepad (input method \"Xperia Play\")\n")
+        append("# IDKEmu: Xperia Play gamepad (input method \"Xperia Play\")\n")
         append("key $BTN_X BUTTON_X\nkey $BTN_Y BUTTON_Y\nkey $BTN_TL BUTTON_L1\nkey $BTN_TR BUTTON_R1\n")
         append("key $BTN_SELECT BUTTON_SELECT\nkey $BTN_START BUTTON_START\nkey $BTN_MODE BUTTON_MODE\n")
     }
@@ -162,7 +162,7 @@ class SliderProtocol {
     }
 
     companion object {
-        const val NODE_NAME = "AEmulator Slider"
+        const val NODE_NAME = "IDKEmu Slider"
         const val SW_LID = 0
         private const val EV = 16
         private const val EV_SYN = 0; private const val EV_SW = 5

@@ -21,7 +21,7 @@ import javax.xml.transform.stream.StreamResult
 internal object SimApns {
     private const val SYSTEM_CONFIG = "system/etc/apns-conf.xml"
     private const val APN = "aemu-internet"
-    private const val NAME = "AEmulator Internet"
+    private const val NAME = "IDKEmu Internet"
     private const val PROVIDER = "com.android.providers.telephony"
     private val deletedStatuses = setOf(2, 3, 5, 6)
     private val databases = listOf(

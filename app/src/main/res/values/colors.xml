@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Modified for AEmulator Sunset on 2026-09-30; for AEmulator Plus on 2026-10-04 (logo colour). -->
+    <!-- Modified for AEmulator Sunset on 2026-09-30; for IDKEmu on 2026-10-04 (logo colour). -->
     <color name="bg">#FF08090C</color>
     <color name="ic_bg">#FF08090C</color>
 </resources>

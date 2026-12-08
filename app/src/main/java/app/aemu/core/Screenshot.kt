@@ -24,11 +24,11 @@ import java.util.zip.CRC32
  *   delete the temporary .raw, keep /sdcard/Pictures/AEmulator/<timestamp>-<VM id>.png
  */
 object Screenshot {
-    private const val PHONE_REL = "Pictures/AEmulator"
+    private const val PHONE_REL = "Pictures/IDKEmu"
     private const val DPI = 320
 
     /** /sdcard/Pictures/AEmulator on the phone */
-    fun phoneDir(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "AEmulator")
+    fun phoneDir(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "IDKEmu")
 
     /**
      * Blocking. [fb] is the host file behind the guest's /dev/graphics/fb0, [w]×[h] the guest screen,
